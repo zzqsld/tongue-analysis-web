@@ -1,0 +1,146 @@
+/* stylelint-disable */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
+All colors MUST be HSL.
+*/
+
+@font-face {
+  font-family: 'FZKTK';
+  src: url('https://resource-static.bj.bcebos.com/fonts-skill/FZKTK.woff2') format('woff2');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ResourceHanRoundedCN';
+  src: url('https://resource-static.bj.bcebos.com/fonts-skill/ResourceHanRoundedCN-Regular.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+    --background: 90 60% 98%;
+    --foreground: 115 50% 7%;
+    --card: 90 50% 99%;
+    --card-foreground: 115 50% 7%;
+    --popover: 90 60% 98%;
+    --popover-foreground: 115 50% 7%;
+    --primary: 162 100% 16%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 191 93% 32%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 90 27% 94%;
+    --muted-foreground: 115 20% 35%;
+    --accent: 32 95% 43%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 93 22% 85%;
+    --input: 93 22% 85%;
+    --ring: 162 100% 16%;
+    --chart-1: 162 100% 16%;
+    --chart-2: 191 93% 32%;
+    --chart-3: 32 95% 43%;
+    --chart-4: 115 20% 35%;
+    --chart-5: 90 27% 94%;
+    --sidebar-background: 90 50% 97%;
+    --sidebar-foreground: 115 50% 7%;
+    --sidebar-primary: 162 100% 16%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 90 27% 94%;
+    --sidebar-accent-foreground: 115 50% 7%;
+    --sidebar-border: 93 22% 85%;
+    --sidebar-ring: 162 100% 16%;
+  }
+
+  .dark {
+    --background: 115 30% 8%;
+    --foreground: 90 30% 95%;
+    --card: 115 25% 10%;
+    --card-foreground: 90 30% 95%;
+    --popover: 115 25% 10%;
+    --popover-foreground: 90 30% 95%;
+    --primary: 162 60% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 191 70% 40%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 115 20% 15%;
+    --muted-foreground: 90 15% 65%;
+    --accent: 32 80% 50%;
+    --accent-foreground: 222 47% 11%;
+    --destructive: 0 62.8% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 115 15% 25%;
+    --input: 115 15% 25%;
+    --ring: 162 60% 35%;
+    --chart-1: 162 60% 35%;
+    --chart-2: 191 70% 40%;
+    --chart-3: 32 80% 50%;
+    --chart-4: 90 15% 65%;
+    --chart-5: 115 20% 15%;
+    --sidebar-background: 115 25% 9%;
+    --sidebar-foreground: 90 30% 95%;
+    --sidebar-primary: 162 60% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 115 20% 15%;
+    --sidebar-accent-foreground: 90 30% 95%;
+    --sidebar-border: 115 15% 25%;
+    --sidebar-ring: 162 60% 35%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    font-family: 'ResourceHanRoundedCN', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'FZKTK', 'ResourceHanRoundedCN', serif;
+  }
+}
+
+@layer utilities {
+  .font-heading {
+    font-family: 'FZKTK', 'ResourceHanRoundedCN', serif;
+  }
+
+  .font-body {
+    font-family: 'ResourceHanRoundedCN', system-ui, sans-serif;
+  }
+}
+
+/* 简洁滚动条 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+  border-radius: 9999px;
+}
