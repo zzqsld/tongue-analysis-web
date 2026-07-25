@@ -1,5 +1,6 @@
 <GAME>
-* Entrypoint — CRITICAL: Use `src/main.tsx` (React root). ALWAYS use React Three Fiber. NEVER use Phaser 3 for 3D games.
+* **Entrypoint — CRITICAL**: Ensure `index.html` loads the correct entry module. If both `src/main.ts` (demo) and `src/game/main.ts` exist, **REQUIRED** use `src/game/main.ts` as the entry;
+* You must confirm `src/game/main.ts` (game boot) and `src/App.tsx` (React root) are wired correctly so the project starts from the intended entry.
 * Make full use of assets in manifest.json. Landscape (1280×720 or fullscreen). No Phaser game loop.
 
 <FRAMEWORK_SELECTION>

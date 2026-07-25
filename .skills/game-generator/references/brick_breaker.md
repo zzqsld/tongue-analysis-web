@@ -1,6 +1,7 @@
 <GAME>
 * When user requests to generate brick-breaker, breakout, or Arkanoid-style games (paddle + ball + destructible bricks). ALWAYS use Phaser 3 — never a pure React (`useState` + `setInterval`) game loop.
-* **Entrypoint — CRITICAL**: `index.html` always loads `src/main.tsx` (React root) — NEVER modify it. Initialize `Phaser.Game` inside `src/App.tsx` via `useEffect` with `initialized.current` guard. Game scenes and logic go under `src/game/`.
+* **Entrypoint — CRITICAL**: Ensure `index.html` loads the correct entry module. If both `src/main.ts` (demo) and `src/game/main.ts` exist, **REQUIRED** use `src/game/main.ts` as the entry;
+* You must confirm `src/game/main.ts` (game boot) and `src/App.tsx` (React root) are wired correctly so the project starts from the intended entry.
 * **FORBIDDEN packages** (in package.json but must NOT be used for 2D games): `pixi.js` (use Phaser 3), `framer-motion` / `gsap` (use Phaser Tween), standalone `matter-js` (use Phaser's built-in physics).
 * Make full use of assets in manifest.json. Follow `<MANIFEST_FIRST>` rules from base prompt.
 * Portrait or landscape both work; gravity MUST be 0 (the ball is driven by velocity, not gravity).

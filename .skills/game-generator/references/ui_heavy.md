@@ -1,4 +1,6 @@
 <GAME>
+* **Entrypoint — CRITICAL**: Ensure `index.html` loads the correct entry module. If both `src/main.ts` (demo) and `src/game/main.ts` exist, **REQUIRED** use `src/game/main.ts` as the entry;
+* You must confirm `src/game/main.ts` (game boot) and `src/App.tsx` (React root) are wired correctly so the project starts from the intended entry.
 * **`index.html` body** — `src/index.css` already sets `overflow:hidden` and Tailwind Preflight zeroes body margin; do NOT add duplicate inline styles to `index.html`.
 * **`#root` height — REQUIRED**: `#root` has no height by default; `h-full` chain breaks there. In `main.tsx`: `root.style.cssText = 'width:100%;height:100%'` before `createRoot`.
 * Make full use of assets in manifest.json.

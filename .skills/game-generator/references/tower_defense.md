@@ -1,5 +1,6 @@
 <GAME>
-* **Entrypoint — CRITICAL**: `index.html` always loads `src/main.tsx` (React root) — NEVER modify it. Initialize `Phaser.Game` inside `src/App.tsx` via `useEffect` with `initialized.current` guard. Game scenes and logic go under `src/game/`.
+* **Entrypoint — CRITICAL**: Ensure `index.html` loads the correct entry module. If both `src/main.ts` (demo) and `src/game/main.ts` exist, **REQUIRED** use `src/game/main.ts` as the entry;
+* You must confirm `src/game/main.ts` (game boot) and `src/App.tsx` (React root) are wired correctly so the project starts from the intended entry.
 * **`index.html` body** — `src/index.css` already sets `overflow:hidden` and Tailwind Preflight zeroes body margin; do NOT add duplicate inline styles to `index.html`.
 * **FORBIDDEN packages** (available in package.json but must NOT be used for 2D games): `pixi.js` (use Phaser 3), `framer-motion` / `gsap` (use Phaser Tween system), standalone `import 'matter-js'` (use Phaser's built-in `physics: { default: 'matter' }`).
 * ALWAYS use Phaser 3. NEVER pure React game loop.

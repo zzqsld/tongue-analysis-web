@@ -1,5 +1,6 @@
 <GAME>
-* **Entrypoint — CRITICAL**: `index.html` always loads `src/main.tsx` (React root) — NEVER modify it. Initialize `Phaser.Game` inside `src/App.tsx` via `useEffect` with `initialized.current` guard. Game scenes and logic go under `src/game/`.
+* **Entrypoint — CRITICAL**: Ensure `index.html` loads the correct entry module. If both `src/main.ts` (demo) and `src/game/main.ts` exist, **REQUIRED** use `src/game/main.ts` as the entry;
+* You must confirm `src/game/main.ts` (game boot) and `src/App.tsx` (React root) are wired correctly so the project starts from the intended entry.
 * **`index.html` body** — `src/index.css` already sets `overflow:hidden` and Tailwind Preflight zeroes body margin; do NOT add duplicate inline styles to `index.html`.
 * **FORBIDDEN packages** (available in package.json but must NOT be used for 2D games): `pixi.js` (use Phaser 3), `framer-motion` / `gsap` (use Phaser Tween system), standalone `import 'matter-js'` (use Phaser's built-in `physics: { default: 'matter' }`).
 * ALWAYS use Phaser 3. NEVER pure React game loop.
@@ -126,6 +127,7 @@ async runCascade() {
 * **applyGravity**: for each column, collect non-null tiles bottom-to-top; reposition them to fill from the bottom; tween each to its new y position.
 * **fillEmpty**: count empty cells per column; spawn new tiles above the grid (negative y) for each empty slot; tween them down to their target row. Stagger by `colIndex * FILL_DELAY` ms.
 * **Board sync**: update `board[r][c]` to reflect new positions BEFORE tweening — never let board data and sprite positions diverge.
+* **Await ALL tweens, not just the last** — resolve only when EVERY tween completes (counter or `Promise.all`), never `tweens[last].on('complete', resolve)`. Concurrent tweens finish out of push-order, so the last-pushed one may fire early → cascade rescans mid-animation and `inputLocked` can stick. Applies to `removeTiles` / `applyGravity` / `fillEmpty` / swap animations alike.
 ```typescript
 async applyGravity(): Promise<void> {
   return new Promise(resolve => {
@@ -145,7 +147,8 @@ async applyGravity(): Promise<void> {
       }
     }
     if (tweens.length === 0) { resolve(); return; }
-    tweens[tweens.length - 1].on('complete', resolve);
+    let done = 0;
+    tweens.forEach(t => t.on('complete', () => { if (++done === tweens.length) resolve(); }));
   });
 }
 ```
@@ -181,10 +184,11 @@ async applyGravity(): Promise<void> {
 * **Multiple tweens stacked without `killTweensOf`** — selection highlight (scale 1.1) and `Back.Out` pop-in overshoot (~1.15) leave the sprite at a non-1 scale. Adding a removal tween on top produces unpredictable results. Always call `this.tweens.killTweensOf(sprite)` before applying any new scale/alpha tween.
 * **`spawnTile` not resetting scale explicitly** — reused sprites retain their previous scale; `Back.Out` then starts from a non-zero value and overshoots further. Call `sprite.setScale(0)` and `sprite.setAlpha(1)` before the pop-in tween.
 * **`fillEmpty` resolves on the last tween only** — `tweens[last].on('complete', resolve)` leaves earlier columns still in the `Back.Out` overshoot phase when the cascade rescans. Tiles at overshoot scale are mis-detected as matched, triggering a new removal tween on top of the unfinished pop-in. Use `Promise.all` to wait for every column before the next `findMatches()` call.
+* **Absolute scale destroys `setDisplaySize` fit (heterogeneous assets)** — if tile textures have non-uniform native sizes, cell-fit is owned SOLELY by `setDisplaySize(TILE_SIZE*k)`. NEVER set/tween a literal `scale→N` as juice — it renders `native_px×N` and overflows the cell, stacking neighbors into one blob. Use alpha/tint/overlay-ring for pop-in, highlight, and hint; only scale-to-0 on removal is safe (uniform shrink ≤ fit).
 </SCALE_TWEEN_PITFALLS>
 
 <VISUAL_POLISH>
-* **Tile pop-in**: spawn new tiles at `scale:0`, tween to `scale:1` with `Back.Out` ease.
+* **Tile pop-in**: spawn new tiles at `scale:0`, tween to `scale:1` with `Back.Out` ease. **Only if all tile textures share one native size**; for heterogeneous assets sized via `setDisplaySize`, pop-in with `alpha:0→1` instead (see SCALE_TWEEN_PITFALLS).
 * **Match removal**: scale to 0 + fade out simultaneously (`scale:0, alpha:0`) over 150ms before removing sprite.
 * **Particle burst**: emit 4–6 particles per tile color on match removal (use `ParticleEmitter` with short lifespan 400ms).
 * **Score popup**: `add.text` at match center with `+N` score, tween `y -= 40, alpha: 0` over 600ms then destroy.
@@ -228,4 +232,11 @@ All-Phaser UI is the default — manage all state inside scenes, no Zustand need
 * **Keep state inside the scene** — `board[][]`, `inputLocked`, tile sprites, and all counters live as scene-local properties; React's role is only to host the canvas container.
 * **Tween visibility / input — CRITICAL** — `alpha=0` or `setVisible(false)` makes an object invisible but does NOT remove its input hit-area; pointer events still fire on transparent objects, silently intercepting taps intended for elements beneath. Always call `disableInteractive()` when hiding and `setInteractive()` when showing again.
 </SCENE_LIFECYCLE>
+
+<PERSISTENT_DISPATCH_OWNERSHIP>
+Symptom: level 1 plays fine, then EVERY next level freezes (HUD updates but board is locked/blank). Cause is WHO owns the cross-scene dispatcher.
+* **`this.scene.start()` inside a scene routes through ScenePlugin, which `queueOp('stop', self)` FIRST, then starts the target** — i.e. it SHUTS DOWN the caller. `SceneManager.start` (via `gameRef.current.scene.start(...)`) does NOT touch the caller. Same call shape, opposite side-effect.
+* **NEVER register a long-lived cross-scene listener inside a one-shot scene** (e.g. `EventBus.on('start-game', …)` in `Preloader.create()`). On first fire the host scene shuts down, and the orphaned closure driving the next level is not guaranteed to survive.
+* **Own persistent dispatch from an immortal host** — register `'start-game'` and level transitions in `src/App.tsx` `useEffect`, and mirror EVERY key with `EventBus.off(...)` in cleanup. External-emitter listeners are NOT cleaned by scene shutdown.
+</PERSISTENT_DISPATCH_OWNERSHIP>
 </GAME>
