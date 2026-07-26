@@ -136,14 +136,7 @@ export function CameraCapture({ open, onClose, onCapture }: CameraCaptureProps) 
           <span className="sr-only">关闭</span>
         </Button>
         <span className="text-sm font-medium">拍摄舌象</span>
-        {isMobile ? (
-          <Button variant="ghost" size="icon" className="text-white hover:bg-white/10" onClick={switchCamera}>
-            <SwitchCamera className="h-6 w-6" />
-            <span className="sr-only">切换摄像头</span>
-          </Button>
-        ) : (
-          <div className="h-10 w-10" />
-        )}
+        <div className="h-10 w-10" />
       </div>
 
       {/* 预览区 */}
@@ -179,6 +172,19 @@ export function CameraCapture({ open, onClose, onCapture }: CameraCaptureProps) 
               facingMode === 'user' && 'scale-x-[-1]'
             )}
           />
+        )}
+
+        {/* 切换摄像头：悬浮在预览区右侧垂直居中，避开顶部系统按钮区域 */}
+        {isMobile && !error && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute right-4 top-1/2 z-20 -translate-y-1/2 rounded-full bg-black/40 text-white hover:bg-black/60"
+            onClick={switchCamera}
+          >
+            <SwitchCamera className="h-6 w-6" />
+            <span className="sr-only">切换摄像头</span>
+          </Button>
         )}
       </div>
 
