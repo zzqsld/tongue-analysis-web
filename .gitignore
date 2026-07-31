@@ -33,3 +33,8 @@ history/*.json
 /.skills
 /tasks
 .native-wind-cache
+
+# 本地配置与密钥
+.env
+.env.*
+!.env.example

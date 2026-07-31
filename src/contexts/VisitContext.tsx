@@ -52,7 +52,8 @@ const VisitContext = createContext<VisitContextValue | null>(null);
 export function VisitProvider({ children }: { children: React.ReactNode }) {
   const { isLoggedIn } = useAuth();
   const storageKey = isLoggedIn ? 'bailaishi_visit_user' : 'bailaishi_visit_anon';
-  const storage = isLoggedIn ? localStorage : sessionStorage;
+  // 匿名草稿也用 localStorage，避免误关标签页丢失问诊进度
+  const storage = localStorage;
 
   const [state, setState] = useState<VisitState>(() => {
     try {

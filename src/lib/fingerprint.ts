@@ -23,15 +23,17 @@ export function getBrowserFingerprint(): string {
 }
 
 /**
- * 获取当前会话匿名 ID
- * 使用 sessionStorage 保证关闭网页后信息不保留
+ * 获取匿名设备 ID
+ * 使用 localStorage 保证同一设备上长期稳定（关闭浏览器后仍保留），
+ * 这样匿名用户的舌诊记录可以在本设备上持久保存，
+ * 后续登录时再迁移到云端账号。
  */
 export function getAnonymousSessionId(): string {
-  const key = 'tongue_anonymous_session_id';
-  let id = sessionStorage.getItem(key);
+  const key = 'tongue_device_id';
+  let id = localStorage.getItem(key);
   if (!id) {
-    id = `${getBrowserFingerprint()}_${Date.now().toString(36)}`;
-    sessionStorage.setItem(key, id);
+    id = `${getBrowserFingerprint()}_${Math.random().toString(36).slice(2, 10)}`;
+    localStorage.setItem(key, id);
   }
   return id;
 }

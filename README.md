@@ -1,98 +1,98 @@
-## 介绍
+# tongue-analysis-web
 
-项目介绍
+舌象体质分析 Web 应用 —— 用户上传舌象照片，后端 AI 分析并返回体质倾向，前端卡片式展示。支持匿名使用（记录存本设备）与登录云端同步。
+
+> 本应用输出为体质倾向分析与健康参考信息，不构成医疗建议。
+
+## 功能
+
+- **舌象分析**：拍照/相册上传，图片压缩后调用分析 API，卡片展示体质标签、舌象特征、置信度
+- **AI 问诊**：基于知识库 RAG 的多轮对话（DeepSeek / 通义千问）
+- **基础问卷**：生活习惯与身心状态问卷，参与体质综合评估
+- **历史记录**：问诊报告保存、筛选、详情查看
+- **匿名/登录双模式**：
+  - 匿名：记录存本设备 `localStorage`，可完整使用
+  - 登录：记录自动迁移到 Supabase 云端，多设备同步
+- **知识库**：体质规则、药食同源、药材、经典条文（23824 条）
+
+## 技术栈
+
+- 前端：React 18 + TypeScript + Vite + Tailwind CSS + shadcn/ui
+- 后端：Supabase（PostgreSQL + Auth + Edge Functions）
+- AI：DeepSeek / 通义千问（Edge Function 调用）
+- 舌诊模型：[tongue-analysis-api](https://github.com/zzqsld/tongue-analysis-api)（独立 Azure 服务，经 `tongue-proxy` Edge Function 转发）
+
+## 架构
+
+```
+浏览器
+  ├── 静态页面（React SPA）
+  ├── Supabase Auth（登录）
+  ├── Supabase DB（visit_records / 知识库表）
+  └── Supabase Edge Functions
+        ├── ai-consult        → DeepSeek / Qwen
+        ├── knowledge-search  → 知识库 RAG
+        └── tongue-proxy      → Azure 舌诊 API（HMAC 签名在服务端）
+```
+
+舌诊 API 密钥只存在于服务端（Edge Function），浏览器不接触，防止盗刷。
 
 ## 目录结构
 
 ```
-├── README.md # 说明文档
-├── components.json # 组件库配置
-├── index.html # 入口文件
-├── package.json # 包管理
-├── postcss.config.js # postcss 配置
-├── public # 静态资源目录
-│   ├── favicon.png # 图标
-│   └── images # 图片资源
-├── src # 源码目录
-│   ├── App.tsx # 入口文件
-│   ├── components # 组件目录
-│   ├── contexts # 上下文目录
-│   ├── db # 数据库配置目录
-│   ├── hooks # 通用钩子函数目录
-│   ├── index.css # 全局样式
-│   ├── layout # 布局目录
-│   ├── lib # 工具库目录
-│   ├── main.tsx # 入口文件
-│   ├── routes.tsx # 路由配置
-│   ├── pages # 页面目录
-│   ├── services  # 数据库交互目录
-│   ├── types   # 类型定义目录
-├── tsconfig.app.json  # ts 前端配置文件
-├── tsconfig.json # ts 配置文件
-├── tsconfig.node.json # ts node端配置文件
-└── vite.config.ts # vite 配置文件
+src/
+├── pages/            # 页面（首页/问卷/舌诊/问诊/报告/历史/登录）
+├── components/       # UI 组件（舌象上传、结果卡片、体质图等）
+├── contexts/         # AuthContext / VisitContext
+├── services/         # API 与数据访问（tongueDiagnosis/visitRecords/aiConsult/auth）
+├── db/               # Supabase 客户端
+├── lib/              # 工具（设备指纹）
+└── types/            # TypeScript 类型
+
+supabase/
+├── migrations/       # 建表 SQL（7 张表 + RLS）
+├── functions/        # Edge Functions（ai-consult / knowledge-search / tongue-proxy）
+├── secrets/          # 必填密钥声明
+└── seed_knowledge.sql  # 知识库数据（23824 行）
 ```
-
-## 技术栈
-
-Vite、TypeScript、React、Supabase
 
 ## 本地开发
 
-### 如何在本地编辑代码？
+```bash
+pnpm install
 
-您可以选择 [VSCode](https://code.visualstudio.com/Download) 或者您常用的任何 IDE 编辑器，唯一的要求是安装 Node.js 和 npm.
+# 配置 .env（参考 .env.example）
+# VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY / VITE_APP_ID
 
-### 环境要求
-
-```
-# Node.js ≥ 20
-# npm ≥ 10
-例如：
-# node -v   # v20.18.3
-# npm -v    # 10.8.2
+pnpm dev
 ```
 
-具体安装步骤如下：
+## 后端初始化
 
-### 在 Windows 上安装 Node.js
+1. 执行建表：`supabase/migrations/00001_create_knowledge_base_and_visit_records.sql`
+2. 导入知识库：`supabase/seed_knowledge.sql`
+3. 配置 Supabase Secrets：
+   - `DEEPSEEK_API_KEY`、`QWEN_API_KEY`
+   - `TONGUE_API_KEY`、`TONGUE_API_SECRET`（需与舌诊 API 服务端 `API_KEYS_JSON` 一致）
+4. 部署 Edge Functions：`ai-consult`、`knowledge-search`、`tongue-proxy`
 
-```
-# Step 1: 访问Node.js官网：https://nodejs.org/，点击下载后，会根据你的系统自动选择合适的版本（32位或64位）。
-# Step 2: 运行安装程序：下载完成后，双击运行安装程序。
-# Step 3: 完成安装：按照安装向导完成安装过程。
-# Step 4: 验证安装：在命令提示符（cmd）或IDE终端（terminal）中输入 node -v 和 npm -v 来检查 Node.js 和 npm 是否正确安装。
-```
+详细部署步骤见 [DEPLOY.md](docs/DEPLOY.md)（如包含在仓库内）。
 
-### 在 macOS 上安装 Node.js
+## 构建部署
 
-```
-# Step 1: 使用Homebrew安装（推荐方法）：打开终端。输入命令brew install node并回车。如果尚未安装Homebrew，需要先安装Homebrew，
-可以通过在终端中运行如下命令来安装：
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-或者使用官网安装程序：访问Node.js官网。下载macOS的.pkg安装包。打开下载的.pkg文件，按照提示完成安装。
-# Step 2: 验证安装：在命令提示符（cmd）或IDE终端（terminal）中输入 node -v 和 npm -v 来检查 Node.js 和 npm 是否正确安装。
+```bash
+pnpm build   # 产出 dist/ 纯静态文件，可部署到任意静态托管
 ```
 
-### 安装完后按照如下步骤操作：
+## 合规说明
 
-```
-# Step 1: 下载代码包
-# Step 2: 解压代码包
-# Step 3: 用IDE打开代码包，进入代码目录
-# Step 4: IDE终端输入命令行，安装依赖：npm i
-# Step 5: IDE终端输入命令行，启动开发服务器：npm run dev -- --host 127.0.0.1
-```
+- 全站使用"舌象体质分析""健康参考"表述，不含医疗诊断词汇
+- 结果页固定显示免责声明：本结果仅供健康参考，不构成医疗建议，如有不适请及时就医
 
-### 如何开发后端服务？
+## 许可证
 
-配置环境变量，安装相关依赖
-如需使用数据库，请使用 supabase 官方版本或自行部署开源版本的 Supabase
+[Apache License 2.0](LICENSE)
 
-### 如何配置应用中的三方 API？
+## 免责声明
 
-具体三方 API 调用方法，请参考帮助文档：[源码导出](https://cloud.baidu.com/doc/MIAODA/s/Xmewgmsq7)，了解更多详细内容。
-
-## 了解更多
-
-您也可以查看帮助文档：[源码导出](https://cloud.baidu.com/doc/MIAODA/s/Xmewgmsq7)，了解更多详细内容。
+本应用输出仅供健康参考，不构成医疗建议，不能替代执业医师面诊。

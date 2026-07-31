@@ -126,19 +126,23 @@ export default function History() {
           </CardContent>
         </Card>
 
-        {/* 记录列表 */}
-        {!isLoggedIn ? (
-          <Card>
-            <CardContent className="flex flex-col items-center py-12 text-center text-muted-foreground">
-              <p>登录后可保存并查看历史问诊记录</p>
-              <p className="text-xs mt-1 mb-4">匿名模式下的问诊结果关闭网页后将丢失</p>
-              <Button onClick={() => navigate('/login')}>
+        {/* 匿名用户提示条 */}
+        {!isLoggedIn && (
+          <Card className="border-accent/30 bg-accent/5">
+            <CardContent className="flex flex-col items-start gap-3 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-foreground">
+                当前为匿名模式，记录仅保存在本设备。登录后可同步到云端并在多设备查看。
+              </p>
+              <Button size="sm" variant="outline" onClick={() => navigate('/login')}>
                 <LogIn className="mr-2 h-4 w-4" />
-                立即登录
+                登录同步
               </Button>
             </CardContent>
           </Card>
-        ) : loading ? (
+        )}
+
+        {/* 记录列表 */}
+        {loading ? (
           <div className="space-y-3">
             {[1, 2, 3].map(i => (
               <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />

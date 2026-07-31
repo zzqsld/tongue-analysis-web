@@ -210,7 +210,7 @@ export default function Report() {
   }, [isLoggedIn, user?.id, saved]);
 
   const handleSave = async () => {
-    if (!isLoggedIn || !user) {
+    if (!user) {
       toast.error('请先登录');
       navigate('/login');
       return;
@@ -235,7 +235,11 @@ export default function Report() {
       };
       await createVisitRecord(user.id, !isLoggedIn, record);
       setSaved(true);
-      toast.success('记录已保存');
+      if (isLoggedIn) {
+        toast.success('记录已保存到云端');
+      } else {
+        toast.success('记录已保存到本设备，登录后可同步到云端');
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : '保存失败');
     } finally {
@@ -263,14 +267,13 @@ export default function Report() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {isLoggedIn ? (
-              <Button onClick={() => void handleSave()} disabled={saving || saved}>
-                {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                {saved ? '已保存' : '保存记录'}
-              </Button>
-            ) : (
+            <Button onClick={() => void handleSave()} disabled={saving || saved}>
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+              {saved ? '已保存' : isLoggedIn ? '保存记录' : '保存到本设备'}
+            </Button>
+            {!isLoggedIn && (
               <Button variant="outline" onClick={() => navigate('/login')}>
-                登录保存
+                登录同步云端
               </Button>
             )}
             <Button variant="outline" onClick={() => navigate('/')}>

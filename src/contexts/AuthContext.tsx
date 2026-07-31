@@ -3,6 +3,7 @@ import { supabase } from '@/db/supabase';
 import { toast } from 'sonner';
 import * as authApi from '@/services/auth';
 import { getAnonymousSessionId } from '@/lib/fingerprint';
+import { migrateAnonymousRecordsToCloud } from '@/services/visitRecords';
 import type { AuthUser } from '@/types/tongue';
 
 interface AuthContextType {
@@ -65,10 +66,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  /** 登录/注册成功后，把本设备匿名记录迁移到云端账号 */
+  const migrateLocalRecords = async (cloudUserId: string) => {
+    const deviceId = getAnonymousSessionId();
+    try {
+      const count = await migrateAnonymousRecordsToCloud(cloudUserId, deviceId);
+      if (count > 0) {
+        toast.success(`已将本设备 ${count} 条匿名记录同步到云端`);
+      }
+    } catch {
+      // 迁移失败不打断登录流程
+    }
+  };
+
   const signInWithUsername = async (username: string, password: string) => {
     try {
       const currentUser = await authApi.login(username, password);
       setUser(currentUser);
+      void migrateLocalRecords(currentUser.id);
       return { error: null };
     } catch (error) {
       return { error: error as Error };
@@ -79,6 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const currentUser = await authApi.register(username, password);
       setUser(currentUser);
+      void migrateLocalRecords(currentUser.id);
       return { error: null };
     } catch (error) {
       return { error: error as Error };
